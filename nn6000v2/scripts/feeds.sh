@@ -13,6 +13,11 @@ update_feeds() {
         echo "src-git openwrt_packages https://github.com/kenzok8/openwrt-packages.git" >>"$FEEDS_PATH"
     fi
 
+    # iStore 首页 + 应用商店统一从 small-package 拉取
+    if ! grep -q "small-package" "$FEEDS_PATH"; then
+        echo "src-git small_package https://github.com/kenzok8/small-package.git;main" >>"$FEEDS_PATH"
+    fi
+
     if ! grep -q "openwrt-passwall-packages" "$FEEDS_PATH"; then
         echo "src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main" >>"$FEEDS_PATH"
     fi
@@ -45,12 +50,16 @@ install_feeds() {
     # 先安装 openwrt-packages 中的包
     echo "安装 openwrt-packages 包..."
     install_openwrt_packages
+
+    # iStore 相关包统一从 small-package 安装
+    echo "安装 small-package 的 iStore 包..."
+    install_small_package
     
     # 安装其他 feeds 的包
     for dir in "$BUILD_DIR"/feeds/*; do
         if [ -d "$dir" ] && [[ ! "$dir" == *.tmp ]] && [[ ! "$dir" == *.index ]] && [[ ! "$dir" == *.targetindex ]]; then
             local feed_name=$(basename "$dir")
-            if [[ "$feed_name" != "openwrt_packages" ]]; then
+            if [[ "$feed_name" != "openwrt_packages" && "$feed_name" != "small_package" ]]; then
                 ./scripts/feeds install -f -ap "$feed_name"
             fi
         fi
