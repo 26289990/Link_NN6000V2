@@ -108,6 +108,14 @@ fi
 
 "$BASE_PATH/scripts/update.sh" "$REPO_URL" "$REPO_BRANCH" "$BUILD_DIR" "$COMMIT_HASH"
 
+# 把仓库根目录的 files/ 覆盖层搬进编译树的 files/，让 OpenWrt 合并进固件。
+# 必须放在 update.sh 之后：update.sh 里的 git clean -f -d 会清掉未跟踪文件。
+if [ -d "$BASE_PATH/../files" ]; then
+    mkdir -p "$BASE_PATH/../$BUILD_DIR/files"
+    \cp -af "$BASE_PATH/../files/." "$BASE_PATH/../$BUILD_DIR/files/"
+    echo "Copied files/ overlay into $BUILD_DIR/files/"
+fi
+
 apply_config
 fix_netfilter_kmod_clash
 remove_uhttpd_dependency
