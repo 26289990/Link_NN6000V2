@@ -31,7 +31,6 @@
 | **luci-app-istorex**     | 应用商店          |
 | **luci-app-dockerman**   | Docker        |
 | **luci-app-adguardhome** | 广告过滤          |
-| **luci-app-ghboost**     | GitHub 加速       |
 | **luci-app-mini_diskmanager**     | 磁盘管理          |
 | **luci-app-smartdns**    | DNS 加速        |
 | **luci-app-autoreboot**  | 定时重启          |
