@@ -95,7 +95,6 @@ install_openwrt_packages() {
     ./scripts/feeds install -p openwrt_packages -f \
         smartdns luci-app-smartdns luci-theme-argon luci-app-argon-config \
         luci-lib-docker luci-app-lucky luci-app-adguardhome \
-        ghboost luci-app-ghboost \
         luci-app-oaf oaf open-app-filter \
         luci-app-dockerman luci-app-quickfile \
         luci-app-mini-diskmanager \
@@ -184,24 +183,6 @@ clone_luci_app_smartdns() {
     clone_packages "luci-app-smartdns" \
         "${GITHUB_BASE}pymumu/luci-app-smartdns.git" \
         "$OPENWRT_PACKAGES_DIR/luci-app-smartdns"
-}
-
-clone_ghboost() {
-    local GHBOOST_REPO="${GITHUB_BASE}wzdddyy/luci-app-ghboost.git"
-    local GHBOOST_DIR="$OPENWRT_PACKAGES_DIR/ghboost"
-    local LUCI_APP_GHBOOST_DIR="$OPENWRT_PACKAGES_DIR/luci-app-ghboost"
-    local TEMP_DIR="$OPENWRT_PACKAGES_DIR/ghboost-temp"
-
-    rm -rf "$GHBOOST_DIR" "$LUCI_APP_GHBOOST_DIR" "$TEMP_DIR" 2>/dev/null || true
-
-    clone_packages "luci-app-ghboost" \
-        "$GHBOOST_REPO" \
-        "$TEMP_DIR" \
-        "ghboost luci-app-ghboost"
-
-    mv "$TEMP_DIR/ghboost" "$GHBOOST_DIR"
-    mv "$TEMP_DIR/luci-app-ghboost" "$LUCI_APP_GHBOOST_DIR"
-    rm -rf "$TEMP_DIR"
 }
 
 clone_dockerd_istoreos() {
