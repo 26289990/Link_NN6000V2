@@ -1,0 +1,29 @@
+#!/bin/sh
+# NaiLink CGI 网关：nginx 转发到仅监听本机的 uhttpd
+
+# 缺少组件时不做任何修改
+[ -x /etc/init.d/nginx ] || exit 0
+[ -x /etc/init.d/uhttpd ] || exit 0
+uci -q get uhttpd.main >/dev/null || exit 0
+
+uci -q delete uhttpd.main.listen_http
+uci -q delete uhttpd.main.listen_https
+uci add_list uhttpd.main.listen_http='127.0.0.1:8088'
+uci set uhttpd.main.home='/www'
+uci set uhttpd.main.cgi_prefix='/cgi-bin'
+uci commit uhttpd
+
+mkdir -p /etc/nginx/conf.d
+cat > /etc/nginx/conf.d/nailink.locations <<'CONF'
+location ^~ /cgi-bin/daed-router {
+    proxy_pass http://127.0.0.1:8088;
+    proxy_set_header Host $http_host;
+}
+CONF
+
+/etc/init.d/uhttpd enable
+
+# 首次开机时服务列表和网络可能还没就绪，延迟启动一次
+( sleep 60; /etc/init.d/uhttpd restart; /etc/init.d/nginx restart ) >/dev/null 2>&1 </dev/null &
+
+exit 0
